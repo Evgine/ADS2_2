@@ -1,0 +1,33 @@
+{
+  "accountAssociation": {
+    "header": "eyJmaWQiOjUzOTY0MSwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweEMyMTg0OWE1OTVENTEwMDlCNDREOTk0ZWFFNUE5NTUyRDY1OGZhMWYifQ",
+    "payload": "eyJkb21haW4iOiJoZXJvaWMtc2FibGUtODc5Zjc3Lm5ldGxpZnkuYXBwIn0",
+    "signature": "HnlZ1D3uSVnf/EGZnKotgrUwZTFB+xFUU/enej8bRvQ9ZWNi916Uaf1mFKRA4rEMpvE8x0OHCro3pRCkxGLHtxs="
+  },
+
+  "frame": {
+    "version": "1",
+    "name": "Loves Me, Loves Me Not",
+    "iconUrl": "https://heroic-sable-879f77.netlify.app/images/icon.png",
+    "homeUrl": "https://heroic-sable-879f77.netlify.app",
+    "imageUrl": "https://heroic-sable-879f77.netlify.app/images/banner-3x2.png",
+    "buttonTitle": "Get your fortune",
+    "splashImageUrl": "https://heroic-sable-879f77.netlify.app/images/splash.png",
+    "splashBackgroundColor": "#020617",
+    "subtitle": "New Year fortunes for crypto.",
+    "description": "Loves Me, Loves Me Not” is an interactive daisy that helps you answer the only question that matters: do they love you or not?",
+    "primaryCategory": "games",
+    "tags": ["fun", "oracle", "crypto", "newyear"],
+    "heroImageUrl": "https://heroic-sable-879f77.netlify.app/images/og-hero.png",
+    "tagline": "Daisy Love",
+    "ogTitle": "Loves Me, Loves Me Not",
+    "ogDescription": "Loves Me, Loves Me Not” is an interactive daisy.",
+    "ogImageUrl": "https://heroic-sable-879f77.netlify.app/images/og-hero.png",
+    "screenshotUrls": [
+      "https://heroic-sable-879f77.netlify.app/images/screenshot1.png"
+    ],
+
+    "noIndex": false
+  }
+}
+

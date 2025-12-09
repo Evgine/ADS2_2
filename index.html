@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loves Me, Loves Me Not</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-main: #ffffff;
+      --bg-halo: rgba(241, 248, 255, 0.95);
+      --text-color: #222;
+      --center-main: #f7c93a;
+      --center-dark: #c37b13;
+      --petal-light: #ffffff;
+      --petal-shadow: #dde3f2;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      overflow: hidden;
+      position: relative;
+      transition: background 0.6s ease, color 0.4s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      left: 50%;
+      top: 34%;
+      width: 420px;
+      height: 420px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, var(--bg-halo), transparent 65%);
+      z-index: -1;
+      transition: background 0.6s ease;
+    }
+
+    /* темы */
+    body.theme-classic {
+      --bg-main: #ffffff;
+      --bg-halo: rgba(241, 248, 255, 0.95);
+      --text-color: #222;
+      --center-main: #f7c93a;
+      --center-dark: #c37b13;
+      --petal-light: #ffffff;
+      --petal-shadow: #dde3f2;
+    }
+
+    body.theme-magic {
+      --bg-main: radial-gradient(circle at top, #2a1244, #050816);
+      --bg-halo: rgba(162, 121, 255, 0.4);
+      --text-color: #f5f1ff;
+      --center-main: #ff9df5;
+      --center-dark: #e24ad7;
+      --petal-light: #fdf6ff;
+      --petal-shadow: #c4b4ff;
+    }
+
+    body.theme-dark {
+      --bg-main: radial-gradient(circle at top, #111827, #020617);
+      --bg-halo: rgba(148, 163, 184, 0.4);
+      --text-color: #e5e7eb;
+      --center-main: #fbbf24;
+      --center-dark: #d97706;
+      --petal-light: #f9fafb;
+      --petal-shadow: #9ca3af;
+    }
+
+    body.result-love {
+      background: radial-gradient(circle at top, rgba(255, 246, 251, 0.9), var(--bg-main));
+    }
+    body.result-no-love {
+      background: radial-gradient(circle at top, rgba(243, 247, 255, 0.9), var(--bg-main));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 6;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      text-align: left;
+      font-size: 0.8rem;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 2px;
+      opacity: 0.8;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 0.85rem;
+      outline: none;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    body.theme-dark .field input,
+    body.theme-dark .field select,
+    body.theme-magic .field input,
+    body.theme-magic .field select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-color);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .field-name-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-settings {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(255,255,255,0.9);
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    body.theme-dark .btn-settings,
+    body.theme-magic .btn-settings {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-color);
+    }
+
+    .btn-settings:active {
+      transform: translateY(1px);
+    }
+
+    .prediction {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin: 4px 0 10px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .prediction span {
+      font-weight: 600;
+    }
+
+    .game-area {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      margin-top: 4px;
+      margin-bottom: 40px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      z-index: 3;
+    }
+
+    .daisy {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      animation: daisy-breathe 4s ease-in-out infinite;
+      z-index: 3;
+    }
+
+    @keyframes daisy-breathe {
+      0%   { transform: scale(1) rotate(0deg); }
+      25%  { transform: scale(1.01) rotate(0.6deg); }
+      50%  { transform: scale(1) rotate(0deg); }
+      75%  { transform: scale(1.01) rotate(-0.6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .daisy.shake {
+      animation: daisy-breathe 4s ease-in-out infinite, daisy-shake 0.3s ease;
+    }
+
+    @keyframes daisy-shake {
+      0%   { transform: translate(0,0) rotate(0deg) scale(1); }
+      20%  { transform: translate(-2px,0) rotate(-1deg) scale(1.01); }
+      40%  { transform: translate(2px,0) rotate(1.01deg) scale(1.01); }
+      60%  { transform: translate(-1px,0) rotate(-0.7deg) scale(1.005); }
+      80%  { transform: translate(1px,0) rotate(0.7deg) scale(1.005); }
+      100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    }
+
+    .petal {
+      position: absolute;
+      width: 42px;
+      height: 120px;
+      background: radial-gradient(circle at 30% 15%, var(--petal-light), #eef3ff 70%, var(--petal-shadow) 100%);
+      border-radius: 999px 999px 70px 70px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      transform-origin: 50% 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.85);
+      z-index: 1;
+    }
+
+    .petal.petal--alt {
+      filter: brightness(0.97) saturate(1.05);
+    }
+
+    .petal:hover {
+      transform: translate(-50%, -100%) scale(1.04) rotate(var(--angle-rot, 0deg));
+      box-shadow: 0 3px 9px rgba(0,0,0,0.22);
+    }
+
+    .petal:active {
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      transform: translate(-50%, -100%) scale(0.97) rotate(var(--angle-rot, 0deg));
+    }
+
+    .petal.removed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .petal-fall {
+      position: fixed;
+      width: 42px;
+      height: 120px;
+      background: radial-gradient(circle at 30% 15%, var(--petal-light), #eef3ff 70%, var(--petal-shadow) 100%);
+      border-radius: 999px 999px 70px 70px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.24);
+      border: 1px solid rgba(255,255,255,0.85);
+      pointer-events: none;
+      animation: petal-fall 0.9s ease-in forwards;
+      z-index: 10;
+    }
+
+    @keyframes petal-fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      60% {
+        transform: translateY(180px) rotate(15deg);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(260px) rotate(28deg);
+        opacity: 0;
+      }
+    }
+
+    .particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff, #ffd966);
+      pointer-events: none;
+      animation: particle-pop 0.7s ease-out forwards;
+      z-index: 9;
+    }
+
+    body.theme-magic .particle {
+      background: radial-gradient(circle, #ffffff, #c4b5fd);
+    }
+
+    @keyframes particle-pop {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0.6);
+        opacity: 0;
+      }
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 18px;
+      color: #ff4f8b;
+      pointer-events: none;
+      animation: heart-fly 1s ease-out forwards;
+      z-index: 9;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    body.theme-dark .heart {
+      text-shadow: 0 0 10px rgba(248, 250, 252, 0.9);
+    }
+
+    @keyframes heart-fly {
+      0% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--hx), var(--hy)) scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    .center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 130px;
+      height: 130px;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle at 30% 25%, #fff6c4 0, var(--center-main) 55%, #d58e1a 85%, var(--center-dark) 100%);
+      border-radius: 50%;
+      box-shadow:
+        0 3px 8px rgba(0,0,0,0.25),
+        0 0 0 10px rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #5b3b00;
+      padding: 8px;
+      text-align: center;
+      white-space: pre-line;
+      z-index: 2;
+    }
+
+    body.theme-dark .center,
+    body.theme-magic .center {
+      color: #3b2710;
+    }
+
+    .center::before {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6) 0, transparent 60%),
+        radial-gradient(circle at 70% 70%, rgba(255,204,0,0.45) 0, transparent 60%);
+      opacity: 0.9;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .center.pulse {
+      animation: center-pulse 0.35s ease-out;
+    }
+
+    @keyframes center-pulse {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      40%  { transform: translate(-50%, -50%) scale(1.08); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .orbit-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      animation: orbit-ring 1.2s ease-out forwards;
+      z-index: 3;
+    }
+
+    @keyframes orbit-ring {
+      0% {
+        transform: translate(-50%, -50%) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.2) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .btn-reset {
+      margin-top: 8px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff8fb5, #ff6a88);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255,106,136,0.4);
+      width: 100%;
+      max-width: 260px;
+      position: relative;
+      z-index: 7;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .btn-reset.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-reset:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(255,106,136,0.45);
+    }
+
+    .meta-row {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer {
+      min-height: 1.2em;
+      font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+      opacity: 0.9;
+    }
+
+    .records {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .records h3 {
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+
+    .records ol {
+      list-style: decimal;
+      margin-left: 1.2em;
+      text-align: left;
+    }
+
+    /* SETTINGS MODAL */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .settings-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-panel {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.3);
+      position: relative;
+    }
+
+    body.theme-dark .settings-panel,
+    body.theme-magic .settings-panel {
+      background: rgba(15, 23, 42, 0.98);
+      color: var(--text-color);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .settings-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .btn-settings-close {
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 6px;
+    }
+
+    .settings-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .settings-body .field {
+      min-width: 0;
+    }
+
+    .settings-body .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .settings-body .field label {
+      margin-bottom: 2px;
+    }
+
+    .settings-body .field input,
+    .settings-body .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.9);
+    }
+
+    body.theme-dark .settings-body .field input,
+    body.theme-dark .settings-body .field select,
+    body.theme-magic .settings-body .field input,
+    body.theme-magic .settings-body .field select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-color);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .settings-body .field-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .settings-body .field-small {
+      flex: 1;
+    }
+
+    .settings-body .field-custom {
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .settings-panel {
+        margin: 0 12px;
+      }
+      .settings-body {
+        grid-template-columns: 1fr;
+      }
+      .settings-body .field-full {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-row {
+        gap: 6px;
+      }
+      .field-name-main {
+        min-width: 100%;
+      }
+      .btn-settings {
+        align-self: center;
+      }
+      .game-area {
+        margin-bottom: 34px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      h1 {
+        font-size: 1.25rem;
+      }
+      .center {
+        width: 110px;
+        height: 110px;
+        font-size: 0.85rem;
+      }
+      .petal {
+        width: 36px;
+        height: 104px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-classic">
+  <div class="app">
+    <h1 id="title">Loves Me, Loves Me Not 🌼</h1>
+    <p class="subtitle" id="subtitle">Tap the petals and count</p>
+
+    <div class="top-row">
+      <div class="field field-name-main">
+        <label for="nameInput" id="labelName">Name</label>
+        <input id="nameInput" type="text" placeholder="e.g. Alex" />
+      </div>
+      <button class="btn-settings" id="openSettingsBtn">Settings</button>
+    </div>
+
+    <p class="prediction" id="predictionText"></p>
+
+    <div class="game-area">
+      <div class="daisy" id="daisy">
+        <div class="center" id="centerText">Pull the first petal</div>
+      </div>
+    </div>
+
+    <button class="btn-reset" id="resetBtn">Pick another daisy</button>
+
+    <div class="meta-row">
+      <div class="timer" id="timer"></div>
+      <div class="records" id="records"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="settings-backdrop" id="settingsBackdrop">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <div class="settings-title" id="settingsTitle">Settings</div>
+        <button class="btn-settings-close" id="closeSettingsBtn" aria-label="Close settings">×</button>
+      </div>
+      <div class="settings-body">
+        <div class="field">
+          <label for="langSelect" id="labelLanguage">Language</label>
+          <select id="langSelect">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="pt">Português</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="themeSelect" id="labelTheme">Theme</label>
+          <select id="themeSelect">
+            <option value="classic" id="optThemeClassic">Classic</option>
+            <option value="magic" id="optThemeMagic">Magic</option>
+            <option value="dark" id="optThemeDark">Dark</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="answerModeSelect" id="labelAnswerMode">Answer mode</label>
+          <select id="answerModeSelect">
+            <option value="classic" id="optModeClassic">Classic</option>
+            <option value="funny" id="optModeFunny">Funny</option>
+            <option value="romantic" id="optModeRomantic">Romantic</option>
+            <option value="mystic" id="optModeMystic">Mystic Oracle</option>
+            <option value="custom" id="optModeCustom">Custom</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="modeSelect" id="labelGameMode">Game mode</label>
+          <select id="modeSelect">
+            <option value="normal" id="optGameNormal">Normal</option>
+            <option value="speed" id="optGameSpeed">Speed Run</option>
+          </select>
+        </div>
+
+        <div class="field field-full field-custom" id="customWrapper">
+          <label id="labelCustomModes">Custom answers</label>
+          <div class="field-row">
+            <div class="field-small">
+              <input id="customPositive" type="text" placeholder="Positive" />
+            </div>
+            <div class="field-small">
+              <input id="customNegative" type="text" placeholder="Negative" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- i18n data ---
+    const i18n = {
+      en: {
+        ui: {
+          title: "Loves Me, Loves Me Not 🌼",
+          subtitle: "Tap the petals and count",
+          language: "Language",
+          name: "Name",
+          namePlaceholder: "e.g. Alex",
+          theme: "Theme",
+          answerMode: "Answer mode",
+          gameMode: "Game mode",
+          themeOptions: {
+            classic: "Classic",
+            magic: "Magic",
+            dark: "Dark"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Normal",
+            speed: "Speed Run"
+          },
+          customLabel: "Custom answers",
+          customPositivePlaceholder: "Positive",
+          customNegativePlaceholder: "Negative",
+          dailyLabel: "Daily Oracle:",
+          reset: "Pick another daisy",
+          startCenter: "Pull the\nfirst petal",
+          noRecords: "No records yet — try Speed Run mode.",
+          recordsTitle: "Your best runs",
+          settings: "Settings",
+          close: "Close"
+        },
+        classic: {
+          shortLove: "loves me",
+          shortNoLove: "loves me not",
+          finalLoveNoName: "LOVES YOU",
+          finalNoLoveNoName: "DOES NOT LOVE",
+          finalLoveWithName: "%NAME% loves you",
+          finalNoLoveWithName: "%NAME% is not ready yet"
+        },
+        funny: {
+          shortLove: "totally into me",
+          shortNoLove: "playing it cool",
+          finalLoveNoName: "Secretly obsessed 😏",
+          finalNoLoveNoName: "Still pretending nothing's going on",
+          finalLoveWithName: "%NAME% is quietly obsessed with you",
+          finalNoLoveWithName: "%NAME% is watching stories in silence"
+        },
+        romantic: {
+          shortLove: "heart leans in",
+          shortNoLove: "heart hesitates",
+          finalLoveNoName: "There is definitely chemistry between you",
+          finalNoLoveNoName: "The heart is not fully open yet",
+          finalLoveWithName: "There is definitely chemistry between you and %NAME%",
+          finalNoLoveWithName: "%NAME% is not ready to open the heart fully"
+        },
+        mystic: {
+          nonFinal: "The petals are whispering...",
+          finals: [
+            "The universe whispers “yes”, but asks you not to rush.",
+            "The answer hides in the signs you’ll see today.",
+            "Your heart already knows the answer — trust it.",
+            "You will soon get a sign that clarifies everything.",
+            "The story is just beginning — don’t try to fast-forward it.",
+            "A dream or random phrase will show you the way."
+          ]
+        },
+        custom: {
+          defaultPos: "yes",
+          defaultNeg: "no"
+        },
+        predictions: [
+          "Today the petals are on your side.",
+          "Someone thinks about you more often than you think.",
+          "A pleasant sign from an unexpected person is coming.",
+          "Give your feelings a bit more freedom — you’ll see the answer.",
+          "Words matter less than actions today.",
+          "One small step towards them can change a lot.",
+          "Today is a good day to ask directly.",
+          "Don’t ignore coincidences — they’re not random."
+        ]
+      },
+      ru: {
+        ui: {
+          title: "Любит / не любит 🌼",
+          subtitle: "Нажимайте на лепестки и считайте",
+          language: "Язык",
+          name: "Имя",
+          namePlaceholder: "Например, Алекс",
+          theme: "Тема",
+          answerMode: "Режим ответа",
+          gameMode: "Режим игры",
+          themeOptions: {
+            classic: "Классическая",
+            magic: "Магическая",
+            dark: "Тёмная"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Обычный",
+            speed: "Speed Run"
+          },
+          customLabel: "Свои ответы",
+          customPositivePlaceholder: "Позитивный",
+          customNegativePlaceholder: "Негативный",
+          dailyLabel: "Предсказание дня:",
+          reset: "Сорвать ромашку ещё раз",
+          startCenter: "Сорви\nпервый лепесток",
+          noRecords: "Пока нет рекордов — попробуй режим Speed Run.",
+          recordsTitle: "Твои лучшие попытки",
+          settings: "Настройки",
+          close: "Закрыть"
+        },
+        classic: {
+          shortLove: "любит",
+          shortNoLove: "не любит",
+          finalLoveNoName: "ЛЮБИТ",
+          finalNoLoveNoName: "НЕ ЛЮБИТ",
+          finalLoveWithName: "%NAME% любит тебя",
+          finalNoLoveWithName: "%NAME% пока не готов(а)"
+        },
+        funny: {
+          shortLove: "залип по уши",
+          shortNoLove: "делает вид, что не замечает",
+          finalLoveNoName: "Тайно залип и не может остановиться 😏",
+          finalNoLoveNoName: "Смотрит сторис молча, но это ещё не конец",
+          finalLoveWithName: "%NAME% залипает по тебе куда сильнее, чем признаётся",
+          finalNoLoveWithName: "%NAME% смотрит сторис молча, но это ещё не финал"
+        },
+        romantic: {
+          shortLove: "сердце тянется",
+          shortNoLove: "сердце сомневается",
+          finalLoveNoName: "Между вами точно есть химия",
+          finalNoLoveNoName: "Сердце ещё не готово открыться полностью",
+          finalLoveWithName: "Между тобой и %NAME% точно есть химия",
+          finalNoLoveWithName: "%NAME% ещё не готов(а) открыть сердце полностью"
+        },
+        mystic: {
+          nonFinal: "Лепестки шепчут...",
+          finals: [
+            "Вселенная шепчет «да», но просит не спешить.",
+            "Ответ прячется в знаках, которые ты увидишь сегодня.",
+            "Твоё сердце уже знает ответ — доверься ему.",
+            "Скоро ты получишь знак, который всё прояснит.",
+            "История только начинается — не пытайся её ускорить.",
+            "Сон или случайная фраза подскажут тебе путь."
+          ]
+        },
+        custom: {
+          defaultPos: "да",
+          defaultNeg: "нет"
+        },
+        predictions: [
+          "Сегодня лепестки на твоей стороне.",
+          "Кто-то думает о тебе чаще, чем ты думаешь.",
+          "Тебя ждёт приятный знак от неожиданного человека.",
+          "Дай чувствам чуть больше свободы — и увидишь ответ.",
+          "Сегодня важнее действия, чем слова.",
+          "Один маленький шаг навстречу изменит многое.",
+          "Сегодня хороший день, чтобы спросить прямо.",
+          "Не игнорируй совпадения — это не просто случайность."
+        ]
+      },
+      es: {
+        ui: {
+          title: "Me quiere, no me quiere 🌼",
+          subtitle: "Toca los pétalos y cuenta",
+          language: "Idioma",
+          name: "Nombre",
+          namePlaceholder: "p. ej. Alex",
+          theme: "Tema",
+          answerMode: "Modo de respuesta",
+          gameMode: "Modo de juego",
+          themeOptions: {
+            classic: "Clásico",
+            magic: "Mágico",
+            dark: "Oscuro"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Normal",
+            speed: "Speed Run"
+          },
+          customLabel: "Respuestas personalizadas",
+          customPositivePlaceholder: "Positivo",
+          customNegativePlaceholder: "Negativo",
+          dailyLabel: "Oráculo diario:",
+          reset: "Tomar otra margarita",
+          startCenter: "Arranca\nel primer pétalo",
+          noRecords: "Sin récords aún — prueba el modo Speed Run.",
+          recordsTitle: "Tus mejores tiempos",
+          settings: "Ajustes",
+          close: "Cerrar"
+        },
+        classic: {
+          shortLove: "me quiere",
+          shortNoLove: "no me quiere",
+          finalLoveNoName: "TE QUIERE",
+          finalNoLoveNoName: "NO TE QUIERE",
+          finalLoveWithName: "%NAME% te quiere",
+          finalNoLoveWithName: "%NAME% aún no está listo/a"
+        },
+        custom: {
+          defaultPos: "sí",
+          defaultNeg: "no"
+        },
+        predictions: [
+          "Hoy los pétalos están de tu lado.",
+          "Alguien piensa en ti más de lo que imaginas.",
+          "Te llegará una señal agradable de alguien inesperado.",
+          "Dale un poco más de libertad a tus sentimientos.",
+          "Hoy las acciones pesan más que las palabras.",
+          "Un pequeño paso hacia esa persona puede cambiar mucho.",
+          "Hoy es un buen día para preguntar directamente.",
+          "No ignores las coincidencias: no son casualidad."
+        ]
+      },
+      de: {
+        ui: {
+          title: "Liebt er/sie mich? 🌼",
+          subtitle: "Zupfe die Blüten und zähle",
+          language: "Sprache",
+          name: "Name",
+          namePlaceholder: "z.B. Alex",
+          theme: "Thema",
+          answerMode: "Antwortmodus",
+          gameMode: "Spielmodus",
+          themeOptions: {
+            classic: "Klassisch",
+            magic: "Magisch",
+            dark: "Dunkel"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Normal",
+            speed: "Speed Run"
+          },
+          customLabel: "Eigene Antworten",
+          customPositivePlaceholder: "Positiv",
+          customNegativePlaceholder: "Negativ",
+          dailyLabel: "Tagesorakel:",
+          reset: "Neue Blume zupfen",
+          startCenter: "Zupfe\ndas erste Blatt",
+          noRecords: "Noch keine Rekorde – probiere den Speed-Run-Modus.",
+          recordsTitle: "Deine Bestzeiten",
+          settings: "Einstellungen",
+          close: "Schließen"
+        },
+        classic: {
+          shortLove: "liebt mich",
+          shortNoLove: "liebt mich nicht",
+          finalLoveNoName: "LIEBT DICH",
+          finalNoLoveNoName: "LIEBT DICH NICHT",
+          finalLoveWithName: "%NAME% liebt dich",
+          finalNoLoveWithName: "%NAME% ist noch nicht bereit"
+        },
+        custom: {
+          defaultPos: "ja",
+          defaultNeg: "nein"
+        },
+        predictions: [
+          "Heute sind die Blüten auf deiner Seite.",
+          "Jemand denkt öfter an dich, als du glaubst.",
+          "Ein angenehmes Zeichen kommt von einer unerwarteten Person.",
+          "Gib deinen Gefühlen etwas mehr Raum.",
+          "Heute zählen Taten mehr als Worte.",
+          "Ein kleiner Schritt auf ihn/sie zu kann viel ändern.",
+          "Heute ist ein guter Tag für eine direkte Frage.",
+          "Ignoriere Zufälle nicht – sie sind nicht zufällig."
+        ]
+      },
+      fr: {
+        ui: {
+          title: "Il/elle m’aime, un peu… 🌼",
+          subtitle: "Arrache les pétales et compte",
+          language: "Langue",
+          name: "Prénom",
+          namePlaceholder: "ex. Alex",
+          theme: "Thème",
+          answerMode: "Mode de réponse",
+          gameMode: "Mode de jeu",
+          themeOptions: {
+            classic: "Classique",
+            magic: "Magique",
+            dark: "Sombre"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Normal",
+            speed: "Speed Run"
+          },
+          customLabel: "Réponses perso",
+          customPositivePlaceholder: "Positif",
+          customNegativePlaceholder: "Négatif",
+          dailyLabel: "Oracle du jour :",
+          reset: "Cueillir une autre marguerite",
+          startCenter: "Arrache\nle premier pétale",
+          noRecords: "Pas encore de records — essaie le mode Speed Run.",
+          recordsTitle: "Tes meilleurs temps",
+          settings: "Réglages",
+          close: "Fermer"
+        },
+        classic: {
+          shortLove: "m’aime",
+          shortNoLove: "ne m’aime pas",
+          finalLoveNoName: "T’AIME",
+          finalNoLoveNoName: "NE T’AIME PAS",
+          finalLoveWithName: "%NAME% t’aime",
+          finalNoLoveWithName: "%NAME% n’est pas encore prêt(e)"
+        },
+        custom: {
+          defaultPos: "oui",
+          defaultNeg: "non"
+        },
+        predictions: [
+          "Aujourd’hui, les pétales sont de ton côté.",
+          "Quelqu’un pense à toi plus souvent que tu ne le crois.",
+          "Un signe agréable viendra d’une personne inattendue.",
+          "Laisse un peu plus de place à tes émotions.",
+          "Aujourd’hui, les actes comptent plus que les mots.",
+          "Un petit pas vers l’autre peut tout changer.",
+          "C’est un bon jour pour poser la question franchement.",
+          "N’ignore pas les coïncidences — elles n’en sont pas vraiment."
+        ]
+      },
+      pt: {
+        ui: {
+          title: "Me ama, não me ama 🌼",
+          subtitle: "Toque nas pétalas e conte",
+          language: "Idioma",
+          name: "Nome",
+          namePlaceholder: "ex.: Alex",
+          theme: "Tema",
+          answerMode: "Modo de resposta",
+          gameMode: "Modo de jogo",
+          themeOptions: {
+            classic: "Clássico",
+            magic: "Mágico",
+            dark: "Escuro"
+          },
+          modeOptions: {
+            classic: "Classic",
+            funny: "Funny",
+            romantic: "Romantic",
+            mystic: "Mystic Oracle",
+            custom: "Custom"
+          },
+          gameModeOptions: {
+            normal: "Normal",
+            speed: "Speed Run"
+          },
+          customLabel: "Respostas personalizadas",
+          customPositivePlaceholder: "Positivo",
+          customNegativePlaceholder: "Negativo",
+          dailyLabel: "Oráculo do dia:",
+          reset: "Pegar outra margarida",
+          startCenter: "Arranque\na primeira pétala",
+          noRecords: "Ainda sem recordes — experimente o modo Speed Run.",
+          recordsTitle: "Seus melhores tempos",
+          settings: "Configurações",
+          close: "Fechar"
+        },
+        classic: {
+          shortLove: "me ama",
+          shortNoLove: "não me ama",
+          finalLoveNoName: "TE AMA",
+          finalNoLoveNoName: "NÃO TE AMA",
+          finalLoveWithName: "%NAME% te ama",
+          finalNoLoveWithName: "%NAME% ainda não está pronto(a)"
+        },
+        custom: {
+          defaultPos: "sim",
+          defaultNeg: "não"
+        },
+        predictions: [
+          "Hoje as pétalas estão do seu lado.",
+          "Alguém pensa em você mais do que você imagina.",
+          "Um sinal agradável virá de alguém inesperado.",
+          "Dê um pouco mais de espaço aos seus sentimentos.",
+          "Hoje, ações valem mais do que palavras.",
+          "Um pequeno passo na direção certa pode mudar muito.",
+          "Hoje é um bom dia para perguntar diretamente.",
+          "Não ignore coincidências — elas não são tão aleatórias."
+        ]
+      }
+    };
+
+    const PETAL_COUNT = 20;
+
+    // DOM refs
+    const daisy = document.getElementById("daisy");
+    const centerText = document.getElementById("centerText");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const nameInput = document.getElementById("nameInput");
+    const predictionText = document.getElementById("predictionText");
+    const timerEl = document.getElementById("timer");
+    const recordsEl = document.getElementById("records");
+
+    // settings elements
+    const settingsBackdrop = document.getElementById("settingsBackdrop");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const settingsTitleEl = document.getElementById("settingsTitle");
+
+    const langSelect = document.getElementById("langSelect");
+    const themeSelect = document.getElementById("themeSelect");
+    const answerModeSelect = document.getElementById("answerModeSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const customWrapper = document.getElementById("customWrapper");
+    const customPositiveInput = document.getElementById("customPositive");
+    const customNegativeInput = document.getElementById("customNegative");
+
+    // labels
+    const titleEl = document.getElementById("title");
+    const subtitleEl = document.getElementById("subtitle");
+    const labelLanguage = document.getElementById("labelLanguage");
+    const labelName = document.getElementById("labelName");
+    const labelTheme = document.getElementById("labelTheme");
+    const labelAnswerMode = document.getElementById("labelAnswerMode");
+    const labelGameMode = document.getElementById("labelGameMode");
+    const labelCustomModes = document.getElementById("labelCustomModes");
+    const optThemeClassic = document.getElementById("optThemeClassic");
+    const optThemeMagic = document.getElementById("optThemeMagic");
+    const optThemeDark = document.getElementById("optThemeDark");
+    const optModeClassic = document.getElementById("optModeClassic");
+    const optModeFunny = document.getElementById("optModeFunny");
+    const optModeRomantic = document.getElementById("optModeRomantic");
+    const optModeMystic = document.getElementById("optModeMystic");
+    const optModeCustom = document.getElementById("optModeCustom");
+    const optGameNormal = document.getElementById("optGameNormal");
+    const optGameSpeed = document.getElementById("optGameSpeed");
+
+    let clicks = 0;
+    let isFinished = false;
+    let startIndex = 0;
+    let circleDiameterGlobal = 0;
+
+    let currentTheme = "classic";
+    let currentAnswerMode = "classic";
+    let currentGameMode = "normal";
+    let currentLang = "en";
+
+    let startTime = null;
+    let timerFrameId = null;
+
+    let audioCtx = null;
+
+    function t(path) {
+      const parts = path.split(".");
+      let obj = i18n[currentLang] || i18n.en;
+      for (const p of parts) {
+        if (obj && p in obj) {
+          obj = obj[p];
+        } else {
+          obj = null;
+          break;
+        }
+      }
+      if (obj == null) {
+        obj = i18n.en;
+        for (const p of parts) {
+          if (obj && p in obj) {
+            obj = obj[p];
+          } else {
+            return "";
+          }
+        }
+      }
+      return obj;
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playPetalSound() {
+      if (!audioCtx) return;
+      const duration = 0.12;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + duration);
+
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) {
+        navigator.vibrate(pattern);
+      }
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = ms / 1000;
+      const seconds = Math.floor(totalSeconds);
+      const millis = Math.floor((totalSeconds - seconds) * 1000);
+      const pad = (n, len = 2) => n.toString().padStart(len, "0");
+      return `${pad(seconds)}.${pad(millis, 3)} s`;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem("daisy_records_v1");
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+        return [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecord(ms) {
+      const list = loadRecords();
+      list.push(ms);
+      list.sort((a, b) => a - b);
+      const top = list.slice(0, 5);
+      localStorage.setItem("daisy_records_v1", JSON.stringify(top));
+      renderRecords(top);
+    }
+
+    function renderRecords(list) {
+      const records = list || loadRecords();
+      if (currentGameMode !== "speed") {
+        recordsEl.textContent = "";
+        return;
+      }
+      if (!records.length) {
+        recordsEl.textContent = t("ui.noRecords");
+        return;
+      }
+      let html = `<h3>${t("ui.recordsTitle")}</h3><ol>`;
+      for (const ms of records) {
+        html += `<li>${formatTime(ms)}</li>`;
+      }
+      html += "</ol>";
+      recordsEl.innerHTML = html;
+    }
+
+    function startTimer() {
+      if (currentGameMode !== "speed") return;
+      startTime = performance.now();
+      timerEl.textContent = "00.000 s";
+      const tick = () => {
+        if (!startTime || isFinished || currentGameMode !== "speed") return;
+        const elapsed = performance.now() - startTime;
+        timerEl.textContent = formatTime(elapsed);
+        timerFrameId = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    function stopTimer() {
+      if (timerFrameId) cancelAnimationFrame(timerFrameId);
+      timerFrameId = null;
+    }
+
+    function createOrbitRing(diameter) {
+      const ring = document.createElement("div");
+      ring.className = "orbit-ring";
+      const size = diameter + 28;
+      ring.style.width = size + "px";
+      ring.style.height = size + "px";
+      daisy.appendChild(ring);
+      ring.addEventListener("animationend", () => ring.remove());
+    }
+
+    function createParticlesAtRect(rect) {
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const count = 8;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 40 + Math.random() * 40;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+
+        p.style.left = centerX + "px";
+        p.style.top = centerY + "px";
+        p.style.setProperty("--dx", dx + "px");
+        p.style.setProperty("--dy", dy + "px");
+
+        document.body.appendChild(p);
+        p.addEventListener("animationend", () => p.remove());
+      }
+    }
+
+    function createHeartsAtCenter() {
+      const rect = centerText.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const count = 7;
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = "❤";
+        h.style.left = cx + "px";
+        h.style.top = cy + "px";
+        const dx = (Math.random() - 0.5) * 80;
+        const dy = - (40 + Math.random() * 80);
+        h.style.setProperty("--hx", dx + "px");
+        h.style.setProperty("--hy", dy + "px");
+        document.body.appendChild(h);
+        h.addEventListener("animationend", () => h.remove());
+      }
+    }
+
+    function createDaisy() {
+      const oldPetals = daisy.querySelectorAll(".petal");
+      oldPetals.forEach(p => p.remove());
+
+      clicks = 0;
+      isFinished = false;
+      centerText.textContent = t("ui.startCenter");
+      centerText.classList.remove("pulse");
+      document.body.classList.remove("result-love", "result-no-love");
+      resetBtn.classList.remove("visible");
+
+      stopTimer();
+      startTime = null;
+      timerEl.textContent = currentGameMode === "speed" ? "00.000 s" : "";
+
+      const box = daisy.getBoundingClientRect();
+      const cx = box.width / 2;
+      const cy = box.height / 2;
+
+      const attachRadius = box.width * 0.22;
+      const circleDiameter = attachRadius * 2;
+      circleDiameterGlobal = circleDiameter;
+
+      centerText.style.width = circleDiameter + "px";
+      centerText.style.height = circleDiameter + "px";
+
+      startIndex = Math.floor(Math.random() * 2);
+      const angleStep = 360 / PETAL_COUNT;
+
+      for (let i = 0; i < PETAL_COUNT; i++) {
+        const petal = document.createElement("div");
+        petal.className = "petal";
+        if (i % 2 === 0) petal.classList.add("petal--alt");
+
+        const angleDeg = i * angleStep;
+        const angleRad = angleDeg * Math.PI / 180;
+
+        const jitter = (Math.random() - 0.5) * 6;
+        const finalAngleDeg = angleDeg + jitter;
+
+        const baseLength = 120;
+        const lengthFactor = 0.9 + Math.random() * 0.2;
+        petal.style.height = baseLength * lengthFactor + "px";
+
+        const widthBase = 40;
+        const widthFactor = 0.9 + Math.random() * 0.2;
+        petal.style.width = widthBase * widthFactor + "px";
+
+        const x = cx + attachRadius * Math.cos(angleRad);
+        const y = cy + attachRadius * Math.sin(angleRad);
+
+        petal.style.left = x + "px";
+        petal.style.top = y + "px";
+
+        petal.style.setProperty("--angle-rot", (finalAngleDeg + 90) + "deg");
+        petal.style.transform =
+          `translate(-50%, -100%) rotate(${finalAngleDeg + 90}deg) scale(1)`;
+
+        petal.addEventListener("click", onPetalClick, { passive: true });
+
+        daisy.insertBefore(petal, centerText);
+      }
+
+      renderRecords();
+    }
+
+    function createFallingPetalFromElement(el) {
+      const rect = el.getBoundingClientRect();
+      const falling = document.createElement("div");
+      falling.className = "petal-fall";
+      falling.style.left = (rect.left + rect.width / 2 - 21) + "px";
+      falling.style.top = (rect.top + rect.height / 2 - 60) + "px";
+      document.body.appendChild(falling);
+      falling.addEventListener("animationend", () => falling.remove());
+      createParticlesAtRect(rect);
+    }
+
+    function getModeLabels(isLove, isFinal) {
+      const name = (nameInput.value || "").trim();
+      const fallbackPronoun = currentLang === "ru" ? "Он/она" : "They";
+
+      const langData = i18n[currentLang] || i18n.en;
+
+      if (currentAnswerMode === "classic") {
+        const d = langData.classic || i18n.en.classic;
+        if (!isFinal) {
+          return isLove ? d.shortLove : d.shortNoLove;
+        }
+        if (name) {
+          return (isLove ? d.finalLoveWithName : d.finalNoLoveWithName).replace("%NAME%", name);
+        } else {
+          return isLove ? d.finalLoveNoName : d.finalNoLoveNoName;
+        }
+      }
+
+      if (currentAnswerMode === "funny") {
+        const d = langData.funny || i18n.en.funny;
+        if (!isFinal) {
+          return isLove ? d.shortLove : d.shortNoLove;
+        }
+        if (name) {
+          return (isLove ? d.finalLoveWithName : d.finalNoLoveWithName).replace("%NAME%", name);
+        } else {
+          return isLove ? d.finalLoveNoName : d.finalNoLoveNoName;
+        }
+      }
+
+      if (currentAnswerMode === "romantic") {
+        const d = langData.romantic || i18n.en.romantic;
+        if (!isFinal) {
+          return isLove ? d.shortLove : d.shortNoLove;
+        }
+        if (name) {
+          return (isLove ? d.finalLoveWithName : d.finalNoLoveWithName).replace("%NAME%", name);
+        } else {
+          return isLove ? d.finalLoveNoName : d.finalNoLoveNoName;
+        }
+      }
+
+      if (currentAnswerMode === "mystic") {
+        const d = langData.mystic || i18n.en.mystic;
+        if (!isFinal) {
+          return d.nonFinal;
+        }
+        const arr = d.finals;
+        const idx = Math.floor(Math.random() * arr.length);
+        return arr[idx];
+      }
+
+      if (currentAnswerMode === "custom") {
+        const d = langData.custom || i18n.en.custom;
+        const pos = (customPositiveInput.value || "").trim() || d.defaultPos;
+        const neg = (customNegativeInput.value || "").trim() || d.defaultNeg;
+        if (!isFinal) {
+          return isLove ? pos : neg;
+        }
+        if (name) {
+          if (currentLang === "ru") {
+            return `${name}: ${isLove ? pos : neg}`;
+          }
+          return `${name}: ${isLove ? pos : neg}`;
+        } else {
+          return (isLove ? pos : neg).toUpperCase();
+        }
+      }
+
+      const d = langData.classic || i18n.en.classic;
+      if (!isFinal) {
+        return isLove ? d.shortLove : d.shortNoLove;
+      }
+      return isLove ? d.finalLoveNoName : d.finalNoLoveNoName;
+    }
+
+    function onPetalClick(e) {
+      if (isFinished) return;
+      if (!audioCtx) initAudio();
+
+      const petal = e.currentTarget;
+      if (petal.classList.contains("removed")) return;
+
+      if (currentGameMode === "speed" && !startTime) {
+        startTimer();
+      }
+
+      daisy.classList.add("shake");
+      setTimeout(() => daisy.classList.remove("shake"), 300);
+
+      createFallingPetalFromElement(petal);
+      petal.classList.add("removed");
+      clicks++;
+
+      playPetalSound();
+      vibrate(12);
+
+      const phraseIndex = (startIndex + clicks - 1) % 2;
+      const isLove = phraseIndex === 0;
+
+      centerText.classList.remove("pulse");
+      void centerText.offsetWidth;
+      centerText.classList.add("pulse");
+
+      const shortLabel = getModeLabels(isLove, false);
+      centerText.textContent = shortLabel;
+
+      if (clicks === PETAL_COUNT) {
+        isFinished = true;
+
+        centerText.classList.remove("pulse");
+        void centerText.offsetWidth;
+        centerText.classList.add("pulse");
+
+        const finalLabel = getModeLabels(isLove, true);
+        centerText.textContent = finalLabel;
+
+        document.body.classList.remove("result-love", "result-no-love");
+        if (isLove) {
+          document.body.classList.add("result-love");
+        } else {
+          document.body.classList.add("result-no-love");
+        }
+
+        createOrbitRing(circleDiameterGlobal);
+        createHeartsAtCenter();
+        vibrate([40, 80, 40]);
+
+        if (currentGameMode === "speed" && startTime) {
+          const elapsed = performance.now() - startTime;
+          stopTimer();
+          saveRecord(elapsed);
+        }
+
+        resetBtn.classList.add("visible");
+      }
+    }
+
+    resetBtn.addEventListener("click", () => {
+      createDaisy();
+    });
+
+    // SETTINGS logic
+    function openSettings() {
+      settingsBackdrop.classList.add("open");
+    }
+
+    function closeSettings() {
+      settingsBackdrop.classList.remove("open");
+    }
+
+    openSettingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+
+    settingsBackdrop.addEventListener("click", (e) => {
+      if (e.target === settingsBackdrop) {
+        closeSettings();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeSettings();
+      }
+    });
+
+    themeSelect.addEventListener("change", () => {
+      const value = themeSelect.value;
+      document.body.classList.remove("theme-classic", "theme-magic", "theme-dark");
+      document.body.classList.add(`theme-${value}`);
+      currentTheme = value;
+    });
+
+    answerModeSelect.addEventListener("change", () => {
+      currentAnswerMode = answerModeSelect.value;
+      if (currentAnswerMode === "custom") {
+        customWrapper.style.display = "block";
+      } else {
+        customWrapper.style.display = "none";
+      }
+    });
+
+    modeSelect.addEventListener("change", () => {
+      currentGameMode = modeSelect.value;
+      if (currentGameMode === "speed") {
+        timerEl.textContent = "00.000 s";
+      } else {
+        timerEl.textContent = "";
+      }
+      renderRecords();
+      createDaisy();
+    });
+
+    langSelect.addEventListener("change", () => {
+      currentLang = langSelect.value || "en";
+      applyLanguage();
+      createDaisy();
+    });
+
+    function generateDailyPrediction() {
+      const msgs = t("predictions");
+      if (!Array.isArray(msgs) || !msgs.length) {
+        predictionText.textContent = "";
+        return;
+      }
+      const d = new Date();
+      const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      const idx = seed % msgs.length;
+      predictionText.innerHTML = `<span>${t("ui.dailyLabel")}</span> ${msgs[idx]}`;
+    }
+
+    function applyLanguage() {
+      const langData = i18n[currentLang] || i18n.en;
+      document.documentElement.lang = currentLang;
+
+      titleEl.textContent = langData.ui.title;
+      subtitleEl.textContent = langData.ui.subtitle;
+
+      labelLanguage.textContent = langData.ui.language;
+      labelName.textContent = langData.ui.name;
+      labelTheme.textContent = langData.ui.theme;
+      labelAnswerMode.textContent = langData.ui.answerMode;
+      labelGameMode.textContent = langData.ui.gameMode;
+      labelCustomModes.textContent = langData.ui.customLabel;
+
+      settingsTitleEl.textContent = langData.ui.settings;
+      openSettingsBtn.textContent = langData.ui.settings;
+      closeSettingsBtn.setAttribute("aria-label", langData.ui.close);
+
+      nameInput.placeholder = langData.ui.namePlaceholder;
+      customPositiveInput.placeholder = langData.ui.customPositivePlaceholder;
+      customNegativeInput.placeholder = langData.ui.customNegativePlaceholder;
+
+      optThemeClassic.textContent = langData.ui.themeOptions.classic;
+      optThemeMagic.textContent = langData.ui.themeOptions.magic;
+      optThemeDark.textContent = langData.ui.themeOptions.dark;
+
+      optModeClassic.textContent = langData.ui.modeOptions.classic;
+      optModeFunny.textContent = langData.ui.modeOptions.funny;
+      optModeRomantic.textContent = langData.ui.modeOptions.romantic;
+      optModeMystic.textContent = langData.ui.modeOptions.mystic;
+      optModeCustom.textContent = langData.ui.modeOptions.custom;
+
+      optGameNormal.textContent = langData.ui.gameModeOptions.normal;
+      optGameSpeed.textContent = langData.ui.gameModeOptions.speed;
+
+      resetBtn.textContent = langData.ui.reset;
+
+      generateDailyPrediction();
+      renderRecords();
+    }
+
+    // init
+    generateDailyPrediction();
+    applyLanguage();
+    renderRecords();
+    createDaisy();
+    window.addEventListener("resize", () => {
+      createDaisy();
+    });
+  </script>
+</body>
+</html>
